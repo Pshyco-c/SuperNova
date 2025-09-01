@@ -1,3 +1,8 @@
+# ████████████████████████████████████████████████████████████████████████████████
+# ██                          SETUP AND INITIALIZATION                          ██
+# ████████████████████████████████████████████████████████████████████████████████
+
+# === IMPORTS AND DEPENDENCIES ===
 import sys
 
 import pygame
@@ -17,14 +22,16 @@ from classes.enemies import Enemy1, Enemy2
 from classes.bosses import Boss1, Boss2, Boss3
 
 
+# === PYGAME INITIALIZATION ===
 pygame.init()
 music_background()
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 surface = pygame.Surface((WIDTH, HEIGHT))
-pygame.display.set_caption("Cosmic Heat")
+pygame.display.set_caption("Super Nova")
 clock = pygame.time.Clock()
 
 
+# === SPRITE GROUPS INITIALIZATION ===
 explosions = pygame.sprite.Group()
 explosions2 = pygame.sprite.Group()
 bullets = pygame.sprite.Group()
@@ -46,6 +53,7 @@ boss1_bullets = pygame.sprite.Group()
 boss2_bullets = pygame.sprite.Group()
 boss3_bullets = pygame.sprite.Group()
 
+# === BOSS HEALTH AND STATUS TRACKING ===
 boss1_health = 150
 boss1_health_bar_rect = pygame.Rect(0, 0, 150, 5)
 boss1_spawned = False
@@ -58,6 +66,7 @@ boss3_health = 200
 boss3_health_bar_rect = pygame.Rect(0, 0, 200, 5)
 boss3_spawned = False
 
+# === BACKGROUND SCROLLING SYSTEM ===
 bg_y_shift = -HEIGHT
 background_img = pygame.image.load('images/bg/background.jpg').convert()
 background_img2 = pygame.image.load('images/bg/background2.png').convert()
@@ -67,10 +76,16 @@ background_top = background_img.copy()
 current_image = background_img
 new_background_activated = False
 
+# ████████████████████████████████████████████████████████████████████████████████
+# ██                             ASSET LOADING                                  ██
+# ████████████████████████████████████████████████████████████████████████████████
+
+# === VISUAL EFFECTS AND ANIMATION ASSETS ===
 explosion_images = [pygame.image.load(f"images/explosion/explosion{i}.png") for i in range(8)]
 explosion2_images = [pygame.image.load(f"images/explosion2/explosion{i}.png") for i in range(18)]
 explosion3_images = [pygame.image.load(f"images/explosion3/explosion{i}.png") for i in range(18)]
 
+# === ENEMY AND BOSS SPRITE ASSETS ===
 enemy1_img = [
     pygame.image.load('images/enemy/enemy1_1.png').convert_alpha(),
     pygame.image.load('images/enemy/enemy1_2.png').convert_alpha(),
@@ -84,10 +99,12 @@ boss1_img = pygame.image.load('images/boss/boss1.png').convert_alpha()
 boss2_img = pygame.image.load('images/boss/boss2_1.png').convert_alpha()
 boss3_img = pygame.image.load('images/boss/boss3.png').convert_alpha()
 
+# === POWER-UP AND COLLECTIBLE ASSETS ===
 health_refill_img = pygame.image.load('images/refill/health_refill.png').convert_alpha()
 bullet_refill_img = pygame.image.load('images/refill/bullet_refill.png').convert_alpha()
 double_refill_img = pygame.image.load('images/refill/double_refill.png').convert_alpha()
 
+# === OBSTACLE AND HAZARD ASSETS ===
 meteor_imgs = [
     pygame.image.load('images/meteors/meteor_1.png').convert_alpha(),
     pygame.image.load('images/meteors/meteor_2.png').convert_alpha(),
@@ -106,10 +123,16 @@ black_hole_imgs = [
     pygame.image.load('images/hole/black_hole2.png').convert_alpha()
 ]
 
+# ████████████████████████████████████████████████████████████████████████████████
+# ██                         GAME STATE MANAGEMENT                              ██
+# ████████████████████████████████████████████████████████████████████████████████
+
+# === GAME STATE VARIABLES ===
 initial_player_pos = (WIDTH // 2, HEIGHT - 100)
 
 score = 0
 hi_score = 0
+
 player = Player()
 player_life = 200
 bullet_counter = 200
@@ -117,11 +140,13 @@ bullet_counter = 200
 paused = False
 running = True
 
+# === INPUT DEVICE INITIALIZATION ===
 joystick = None
 if pygame.joystick.get_count() > 0:
     joystick = pygame.joystick.Joystick(0)
     joystick.init()
 
+# === MENU AND SHOOTING CONTROL SETUP ===
 if show_menu:
     import menu
     menu.main()
@@ -130,8 +155,14 @@ is_shooting = False
 last_shot_time = 0
 
 
+# ████████████████████████████████████████████████████████████████████████████████
+# ██                           MAIN GAME LOOP                                   ██
+# ████████████████████████████████████████████████████████████████████████████████
+
+# === MAIN GAME LOOP ===
 while running:
 
+    # === EVENT HANDLING ===
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             running = False
@@ -186,6 +217,7 @@ while running:
             if event.button == 0 and player.original_image is not None:
                 is_shooting = False
 
+    # === CONTINUOUS INPUT PROCESSING ===
     if pygame.time.get_ticks() - last_shot_time > SHOOT_DELAY and is_shooting and not paused:
         if bullet_counter > 0:
             last_shot_time = pygame.time.get_ticks()
@@ -197,14 +229,16 @@ while running:
         if not paused:
             move_player_with_joystick(joystick, player)
 
+    # Display pause screen if game is paused
     if paused:
         font = pygame.font.SysFont('Comic Sans MS', 40)
-        text = font.render("PAUSE", True, (255, 255, 255))
-        text_rect = text.get_rect(center=(WIDTH / 2, HEIGHT / 2))
+        text = font.render("PAUSE", True, (255, 255, 255))  
+        text_rect = text.get_rect(center=(WIDTH / 2, HEIGHT / 2))  
         screen.blit(text, text_rect)
         pygame.display.flip()
-        continue
+        continue  
 
+    # === PLAYER MOVEMENT AND BACKGROUND RENDERING ===
     keys = pygame.key.get_pressed()
 
     if not paused:
@@ -222,6 +256,7 @@ while running:
     if score > 3000:
         bg_y_shift += 2
 
+    # === DYNAMIC BACKGROUND SYSTEM ===
     if score >= 3000 and not new_background_activated:
         current_image = background_img2
         background_top = background_img2.copy()
@@ -248,6 +283,11 @@ while running:
     if score > hi_score:
         hi_score = score
 
+# ████████████████████████████████████████████████████████████████████████████████
+# ██                           ENTITY SYSTEMS                                   ██
+# ████████████████████████████████████████████████████████████████████████████████
+
+# === ENTITY SPAWNING SYSTEM ===
     if random.randint(0, 120) == 0:
         enemy_img = random.choice(enemy1_img)
         enemy_object = Enemy1(
@@ -305,7 +345,6 @@ while running:
             random.randint(-HEIGHT, -50 - extra_score_img.get_rect().height),
             extra_score_img,
         )
-
         extra_score_group.add(extra_score)
 
     if score > 3000 and random.randint(0, 100) == 0:
@@ -335,6 +374,7 @@ while running:
         )
         black_hole_group.add(black_hole_object)
 
+    # === GAME OVER AND RESET LOGIC ===
     if player_life <= 0:
         show_game_over(score)
         boss1_spawned = False
@@ -363,6 +403,11 @@ while running:
         explosions.empty()
         explosions2.empty()
 
+# ████████████████████████████████████████████████████████████████████████████████
+# ██                           COMBAT SYSTEMS                                   ██
+# ████████████████████████████████████████████████████████████████████████████████
+
+# === COLLISION DETECTION AND ENTITY UPDATES ===
     for black_hole_object in black_hole_group:
         black_hole_object.update()
         black_hole_object.draw(screen)
@@ -380,8 +425,8 @@ while running:
         if score >= 20000:
             meteor_object.speed = 8
 
+    # === BULLET REFILL POWER-UP SYSTEM ===
     for bullet_refill in bullet_refill_group:
-
         bullet_refill.update()
         bullet_refill.draw(screen)
 
@@ -396,6 +441,7 @@ while running:
                 bullet_refill.kill()
                 bullet_refill.sound_effect.play()
 
+    # === HEALTH REFILL POWER-UP SYSTEM ===
     for health_refill in health_refill_group:
         health_refill.update()
         health_refill.draw(screen)
@@ -411,6 +457,7 @@ while running:
                 health_refill.kill()
                 health_refill.sound_effect.play()
 
+    # === EXTRA SCORE COLLECTIBLE SYSTEM ===
     for extra_score in extra_score_group:
         extra_score.update()
         extra_score.draw(screen)
@@ -429,6 +476,7 @@ while running:
         if score >= 20000:
             extra_score.speed = 8
 
+    # === DOUBLE REFILL POWER-UP SYSTEM ===
     for double_refill in double_refill_group:
         double_refill.update()
         double_refill.draw(screen)
@@ -448,6 +496,7 @@ while running:
                 double_refill.kill()
                 double_refill.sound_effect.play()
 
+    # === METEOR COMBAT SYSTEM ===
     for meteor_object in meteor_group:
         meteor_object.update()
         meteor_object.draw(screen)
@@ -483,6 +532,7 @@ while running:
         if score >= 20000:
             meteor_object.speed = 10
 
+    # === METEOR2 COMBAT SYSTEM ===
     for meteor2_object in meteor2_group:
         meteor2_object.update()
         meteor2_object.draw(screen)
@@ -518,6 +568,7 @@ while running:
         if score >= 20000:
             meteor2_object.speed = 10
 
+    # === ENEMY1 COMBAT SYSTEM ===
     for enemy_object in enemy1_group:
         enemy_object.update(enemy1_group)
         enemy1_group.draw(screen)
@@ -552,6 +603,7 @@ while running:
                 )
                 health_refill_group.add(health_refill)
 
+    # === ENEMY2 ADVANCED COMBAT SYSTEM ===
     for enemy2_object in enemy2_group:
         enemy2_object.update(enemy2_group, enemy2_bullets, player)
         enemy2_group.draw(screen)
@@ -587,6 +639,7 @@ while running:
                 explosions.add(explosion)
                 enemy2_bullet.kill()
 
+    # === BOSS1 BATTLE SYSTEM ===
     for boss1_object in boss1_group:
         boss1_object.update(boss1_bullets, player)
         boss1_group.draw(screen)
@@ -603,6 +656,7 @@ while running:
             explosion2 = Explosion(boss1_object.rect.center, explosion2_images)
             explosions2.add(explosion2)
             boss1_health -= 5
+            
             if boss1_health <= 0:
                 explosion = Explosion2(boss1_object.rect.center, explosion3_images)
                 explosions.add(explosion)
@@ -629,12 +683,19 @@ while running:
             explosions2.add(explosion)
             boss1_object.kill()
 
+    # === BOSS1 HEALTH BAR RENDERING ===
     if boss1_group:
         boss1_object = boss1_group.sprites()[0]
         boss1_health_bar_rect.center = (boss1_object.rect.centerx, boss1_object.rect.top - 5)
         pygame.draw.rect(screen, (255, 0, 0), boss1_health_bar_rect)
-        pygame.draw.rect(screen, (0, 255, 0), (boss1_health_bar_rect.left, boss1_health_bar_rect.top, boss1_health, boss1_health_bar_rect.height))
+        pygame.draw.rect(screen, (0, 255, 0), (
+            boss1_health_bar_rect.left,
+            boss1_health_bar_rect.top,
+            boss1_health,
+            boss1_health_bar_rect.height
+        ))
 
+    # === BOSS2 BATTLE SYSTEM ===
     for boss2_object in boss2_group:
         boss2_object.update(boss2_bullets, player)
         boss2_group.draw(screen)
@@ -651,6 +712,7 @@ while running:
             explosion2 = Explosion2(boss2_object.rect.center, explosion2_images)
             explosions2.add(explosion2)
             boss2_health -= 8
+            
             if boss2_health <= 0:
                 explosion2 = Explosion2(boss2_object.rect.center, explosion3_images)
                 explosions2.add(explosion2)
@@ -677,12 +739,19 @@ while running:
             explosions2.add(explosion)
             boss2_object.kill()
 
+    # === BOSS2 HEALTH BAR RENDERING ===
     if boss2_group:
         boss2_object = boss2_group.sprites()[0]
         boss2_health_bar_rect.center = (boss2_object.rect.centerx, boss2_object.rect.top - 5)
         pygame.draw.rect(screen, (255, 0, 0), boss2_health_bar_rect)
-        pygame.draw.rect(screen, (0, 255, 0), (boss2_health_bar_rect.left, boss2_health_bar_rect.top, boss2_health, boss2_health_bar_rect.height))
+        pygame.draw.rect(screen, (0, 255, 0), (
+            boss2_health_bar_rect.left,
+            boss2_health_bar_rect.top,
+            boss2_health,
+            boss2_health_bar_rect.height
+        ))
 
+    # === BOSS3 FINAL BOSS SYSTEM ===
     for boss3_object in boss3_group:
         boss3_object.update(boss3_bullets, player)
         boss3_group.draw(screen)
@@ -699,6 +768,7 @@ while running:
             explosion2 = Explosion2(boss3_object.rect.center, explosion2_images)
             explosions2.add(explosion2)
             boss3_health -= 6
+            
             if boss3_health <= 0:
                 explosion2 = Explosion2(boss3_object.rect.center, explosion3_images)
                 explosions2.add(explosion2)
@@ -725,6 +795,7 @@ while running:
             explosions2.add(explosion)
             boss3_object.kill()
 
+    # === BOSS3 HEALTH BAR RENDERING ===
     if boss3_group:
         boss3_object = boss3_group.sprites()[0]
         boss3_health_bar_rect.center = (
@@ -739,9 +810,15 @@ while running:
             boss3_health_bar_rect.height)
         )
 
+    # === PLAYER RENDERING ===
     player_image_copy = player.image.copy()
     screen.blit(player_image_copy, player.rect)
 
+# ████████████████████████████████████████████████████████████████████████████████
+# ██                          RENDERING AND UI                                  ██
+# ████████████████████████████████████████████████████████████████████████████████
+
+# === VISUAL EFFECTS RENDERING ===
     for explosion in explosions:
         explosion.update()
         screen.blit(explosion.image, explosion.rect)
@@ -758,6 +835,7 @@ while running:
             bullet.kill()
             bullet_counter -= 1
 
+    # === PLAYER HEALTH BAR ===
     player_life_surface = pygame.Surface((200, 25), pygame.SRCALPHA, 32)
     player_life_surface.set_alpha(216)
 
@@ -780,21 +858,28 @@ while running:
     life_x_pos = 10
     screen.blit(player_life_surface, (life_x_pos, 10))
 
+    # === BULLET COUNTER BAR ===
     bullet_counter_surface = pygame.Surface((200, 25), pygame.SRCALPHA, 32)
     bullet_counter_surface.set_alpha(216)
+    
     bullet_counter_bar = pygame.Surface(((bullet_counter / 200) * 200, 30), pygame.SRCALPHA, 32)
     bullet_counter_bar.set_alpha(216)
+    
     bullet_bar_image = pygame.image.load("images/bullet_bar.png").convert_alpha()
+    
     if bullet_counter > 50:
         bullet_counter_bar.fill((255, 23, 23))
     else:
         bullet_counter_bar.fill((0, 0, 0))
+        
     bullet_counter_surface.blit(bullet_bar_image, (0, 0))
     bullet_counter_surface.blit(bullet_counter_bar, (35, 0))
+    
     bullet_x_pos = 10
     bullet_y_pos = player_life_surface.get_height() + 20
     screen.blit(bullet_counter_surface, (bullet_x_pos, bullet_y_pos))
 
+    # === SCORE DISPLAYS ===
     score_surface = pygame.font.SysFont('Comic Sans MS', 30).render(f'{score}', True, (238, 232, 170))
     score_image_rect = score_surface.get_rect()
     score_image_rect.x, score_image_rect.y = WIDTH - score_image_rect.width - extra_score_img.get_width() - 10, 10
@@ -808,10 +893,15 @@ while running:
     hi_score_y_pos = 0
     screen.blit(hi_score_surface, (hi_score_x_pos, hi_score_y_pos))
 
+    # === DISPLAY UPDATE AND FRAME CONTROL ===
     pygame.display.flip()
-
     clock.tick(FPS)
 
+# ████████████████████████████████████████████████████████████████████████████████
+# ██                              CLEANUP                                       ██
+# ████████████████████████████████████████████████████████████████████████████████
+
+# === GAME CLEANUP AND EXIT ===
 pygame.mixer.music.stop()
 pygame.quit()
 sys.exit()

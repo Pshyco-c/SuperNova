@@ -1,8 +1,15 @@
+# ████████████████████████████████████████████████████████████████████████████████
+# ██                         PLAYER CONTROL SYSTEM                              ██
+# ████████████████████████████████████████████████████████████████████████████████
+
+# === IMPORTS AND DEPENDENCIES ===
 import pygame
 from classes.constants import WIDTH, HEIGHT
 
 
+# === KEYBOARD CONTROL SYSTEM ===
 def move_player(keys, player):
+    
     if keys[pygame.K_LEFT]:
         if keys[pygame.K_UP]:
             player.move_up_left()
@@ -25,7 +32,9 @@ def move_player(keys, player):
         player.stop()
 
 
+# === JOYSTICK/GAMEPAD CONTROL SYSTEM ===
 def move_player_with_joystick(joystick, player):
+    
     x_axis = joystick.get_axis(0)
     y_axis = joystick.get_axis(1)
 
