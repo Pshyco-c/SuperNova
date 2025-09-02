@@ -134,11 +134,6 @@ The game features a dynamic difficulty system that scales with your performance:
 - **Python 3.x** - Core programming language
 - **Pygame** - Game development library for graphics, audio, and input
 
-### Performance Features
-- **60 FPS target** with frame rate regulation
-- **Sprite group optimization** for efficient collision detection
-- **Dynamic asset management** with proper memory cleanup
-- **Optimized rendering** using surface blitting techniques
 
 ### Architecture
 - **Event-driven architecture** with centralized game loop
