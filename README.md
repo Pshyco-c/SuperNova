@@ -5,7 +5,7 @@ A thrilling 2D vertical scrolling space shooter game built with Python and Pygam
 ## 🎮 Game Preview
 
 
-https://github.com/user-attachments/assets/6b69ab3a-2e63-43d3-ab73-d4bcd3056593
+
 
 
 
